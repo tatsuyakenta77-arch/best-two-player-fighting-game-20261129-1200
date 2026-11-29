@@ -20,6 +20,9 @@ const input = new Input();
 const sounds = new SoundBank();
 const world = new World(seed, 'cpu');
 
+// A read-only handle for live playtests and debugging; the game never reads it.
+window.__game = { world, get screen() { return screen; }, get mode() { return mode; } };
+
 let screen = 'title';
 let mode = 'cpu';
 let lastTime = 0;
@@ -95,7 +98,7 @@ if (shotName) {
   const staged = stageShot(shotName, world);
   screen = staged.screen;
   renderer.resize();
-  renderer.draw(world, screen, 'versus');
+  renderer.draw(world, screen, staged.mode || 'versus');
   document.title = `Ember Clash — shot ${shotName}`;
   status.textContent = `Ember Clash screenshot scene: ${shotName}.`;
 } else {

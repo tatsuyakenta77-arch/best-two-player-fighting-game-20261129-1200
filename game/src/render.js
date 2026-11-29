@@ -84,15 +84,55 @@ export class Renderer {
     ctx.closePath();
     ctx.fill();
 
-    // The forge: dark walls, a glowing furnace mouth, roof beams, chains.
-    ctx.fillStyle = '#120a12';
+    // The forge: warm brick walls, a glowing furnace mouth, roof beams, chains.
+    ctx.fillStyle = STAGE.wall;
     ctx.fillRect(0, 120, VIEW.width, FLOOR_Y - 120);
-    const glow = ctx.createRadialGradient(480, 330, 10, 480, 330, 260);
-    glow.addColorStop(0, 'rgba(255, 122, 42, 0.85)');
-    glow.addColorStop(0.5, 'rgba(255, 90, 42, 0.28)');
+    // Brick courses.
+    ctx.strokeStyle = STAGE.wallLine;
+    ctx.lineWidth = 2;
+    for (let y = 146; y < FLOOR_Y; y += 26) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(VIEW.width, y);
+      ctx.stroke();
+    }
+    for (let y = 146; y < FLOOR_Y; y += 26) {
+      const off = ((y / 26) % 2) * 40;
+      for (let x = off; x < VIEW.width; x += 80) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y + 26);
+        ctx.stroke();
+      }
+    }
+    const glow = ctx.createRadialGradient(480, 330, 10, 480, 330, 300);
+    glow.addColorStop(0, 'rgba(255, 122, 42, 0.9)');
+    glow.addColorStop(0.5, 'rgba(255, 90, 42, 0.35)');
     glow.addColorStop(1, 'rgba(255, 90, 42, 0)');
     ctx.fillStyle = glow;
     ctx.fillRect(180, 60, 600, 400);
+    // Wall torches, one each side.
+    for (const x of [90, 870]) {
+      const tg = ctx.createRadialGradient(x, 240, 4, x, 240, 90);
+      tg.addColorStop(0, 'rgba(255, 190, 80, 0.55)');
+      tg.addColorStop(1, 'rgba(255, 190, 80, 0)');
+      ctx.fillStyle = tg;
+      ctx.fillRect(x - 90, 150, 180, 180);
+      ctx.fillStyle = '#4a3428';
+      ctx.fillRect(x - 4, 250, 8, 26);
+      ctx.fillStyle = '#ffbe50';
+      ctx.beginPath();
+      ctx.moveTo(x, 222);
+      ctx.quadraticCurveTo(x - 10, 240, x, 252);
+      ctx.quadraticCurveTo(x + 10, 240, x, 222);
+      ctx.fill();
+      ctx.fillStyle = '#ffe14d';
+      ctx.beginPath();
+      ctx.moveTo(x, 232);
+      ctx.quadraticCurveTo(x - 5, 244, x, 250);
+      ctx.quadraticCurveTo(x + 5, 244, x, 232);
+      ctx.fill();
+    }
     // Furnace mouth.
     ctx.fillStyle = '#ff8a2a';
     ctx.beginPath();
@@ -120,24 +160,24 @@ export class Renderer {
     ctx.lineTo(552, 402);
     ctx.stroke();
     // Roof beams.
-    ctx.fillStyle = '#1c0f0c';
+    ctx.fillStyle = '#2a1812';
     ctx.fillRect(0, 96, VIEW.width, 26);
     ctx.fillRect(0, 200, VIEW.width, 10);
     // Hanging chains.
-    ctx.strokeStyle = '#3a2a22';
+    ctx.strokeStyle = '#5a4030';
     ctx.lineWidth = 5;
     for (const x of [150, 810]) {
       ctx.beginPath();
       ctx.moveTo(x, 122);
       ctx.lineTo(x, 210);
       ctx.stroke();
-      ctx.fillStyle = '#4a3428';
+      ctx.fillStyle = '#6a4a34';
       ctx.beginPath();
       ctx.arc(x, 222, 12, 0, Math.PI * 2);
       ctx.fill();
     }
     // Anvil, left of the furnace.
-    ctx.fillStyle = '#151019';
+    ctx.fillStyle = '#3a3340';
     ctx.beginPath();
     ctx.moveTo(150, 400);
     ctx.lineTo(210, 400);
@@ -147,7 +187,7 @@ export class Renderer {
     ctx.fill();
     ctx.fillRect(168, 414, 24, 38);
     // Quench barrel, right side.
-    ctx.fillStyle = '#1a1216';
+    ctx.fillStyle = '#4a2c20';
     ctx.fillRect(742, 392, 44, 60);
     ctx.fillStyle = '#2ad4c4';
     ctx.fillRect(746, 396, 36, 8);
@@ -166,8 +206,8 @@ export class Renderer {
     ctx.fillStyle = 'rgba(255, 122, 42, 0.10)';
     ctx.fillRect(ARENA.left, FLOOR_Y, ARENA.right - ARENA.left, 4);
     // Furnace light spilling on the floor.
-    const spill = ctx.createRadialGradient(480, FLOOR_Y, 10, 480, FLOOR_Y, 320);
-    spill.addColorStop(0, 'rgba(255, 140, 50, 0.30)');
+    const spill = ctx.createRadialGradient(480, FLOOR_Y, 10, 480, FLOOR_Y, 340);
+    spill.addColorStop(0, 'rgba(255, 140, 50, 0.42)');
     spill.addColorStop(1, 'rgba(255, 140, 50, 0)');
     ctx.fillStyle = spill;
     ctx.fillRect(120, FLOOR_Y, 720, VIEW.height - FLOOR_Y);
@@ -292,16 +332,17 @@ export class Renderer {
       return;
     }
     if (attack === 'active' && (f.attack === 'heavy' || f.attack === 'special')) {
-      // Full swing: hammer out front, body extended.
+      // Overhead smash: hammer high above the foe, body extended — the head
+      // stays clear of the victim's body so the swing reads at a glance.
       ctx.beginPath();
       ctx.moveTo(10, -h * 0.72);
-      ctx.lineTo(52, -h * 0.66);
+      ctx.lineTo(44, -h * 1.0);
       ctx.stroke();
-      this.drawHammer(ctx, 58, -h * 0.66, 1.2);
+      this.drawHammer(ctx, 52, -h * 1.12, 0.5);
       if (f.attack === 'special') {
         ctx.fillStyle = 'rgba(255, 122, 42, 0.75)';
         ctx.beginPath();
-        ctx.arc(70, -h * 0.66, 26, 0, Math.PI * 2);
+        ctx.arc(66, -h * 0.9, 26, 0, Math.PI * 2);
         ctx.fill();
       }
       return;
@@ -635,7 +676,7 @@ export class Renderer {
   }
 
   drawTitle(ctx, world, mode) {
-    ctx.fillStyle = 'rgba(10, 4, 16, 0.55)';
+    ctx.fillStyle = 'rgba(10, 4, 16, 0.42)';
     ctx.fillRect(0, 0, VIEW.width, VIEW.height);
     text(ctx, 'EMBER CLASH', VIEW.width / 2, 150, 84, '#ffd23e', 'center', '#3a0d02');
     text(ctx, 'Forge of Two Flames', VIEW.width / 2, 205, 26, '#ffb347', 'center', '#111');

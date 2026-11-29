@@ -41,7 +41,7 @@ function skipIntro(world) {
 // The title scene: the stage, both fighters at their marks, title over it.
 function stageTitle(world) {
   world.resetRound();
-  return { screen: 'title' };
+  return { screen: 'title', mode: 'cpu' };
 }
 
 // The intro scene: the ROUND 1 banner, fighters squared up.
@@ -72,9 +72,10 @@ function stageFight(world) {
   // P2 comes back in and kicks; P1 holds its ground.
   hold(30, script, {}, { right: true });
   press(30, script, { block: true }, {}, null, 'kick');
-  // Final exchange, frozen just after P1's jab connects.
+  // Final exchange, frozen at the last active frame of Bram's heavy swing:
+  // the hammer fully extended, the hit just landed, sparks in the air.
   hold(25, script, { right: true }, { left: true });
-  press(12, script, {}, {}, 'jab', null);
+  press(17, script, {}, {}, 'heavy', null);
   runScript(world, script, null);
   return { screen: 'fight' };
 }
